@@ -72,7 +72,10 @@ final class NativeActions {
         boolean wasInCall = AppState.inCall;
         AppState.inCall = inCall;
         // A call answered over the lock screen just ended: bring the lock screen back.
-        if (wasInCall && !inCall) MainActivity.callEnded();
+        if (wasInCall && !inCall) {
+            CallAudio.reset(c);
+            MainActivity.callEnded();
+        }
         Intent service = new Intent(c, CallForegroundService.class);
         try {
             if (inCall) ContextCompat.startForegroundService(c, service);

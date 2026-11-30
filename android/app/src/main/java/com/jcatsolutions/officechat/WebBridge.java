@@ -29,6 +29,12 @@ final class WebBridge {
         NativeActions.setInCall(context, inCall);
     }
 
+    /** Loudspeaker (true) or earpiece (false); a connected headset is used either way. App 1.9+. */
+    @JavascriptInterface
+    public void setSpeaker(boolean speaker) {
+        CallAudio.setSpeaker(context, speaker);
+    }
+
     /** JSON text: see NativeActions.status. */
     @JavascriptInterface
     public String getStatus() {
