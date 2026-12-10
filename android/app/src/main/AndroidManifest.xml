@@ -68,6 +68,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Retry loading the site as soon as the network comes back -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Calls: microphone, camera, speaker / earpiece -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />

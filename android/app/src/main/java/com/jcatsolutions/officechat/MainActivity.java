@@ -22,7 +22,8 @@ import com.getcapacitor.BridgeActivity;
 /**
  * The app: shows the JCAT Connect website (server.url in capacitor.config.json), plus:
  * - opens it at a given address when started from a call or message notification;
- * - tells the website when it goes to the background, so the server sends notifications.
+ * - tells the website when it goes to the background, so the server sends notifications;
+ * - shows a "can't connect" screen that retries by itself when the site can't be loaded.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -35,6 +36,7 @@ public class MainActivity extends BridgeActivity {
     private static java.lang.ref.WeakReference<MainActivity> current = new java.lang.ref.WeakReference<>(null);
     private boolean overLock = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private AppWebViewClient webViewClient;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,9 @@ public class MainActivity extends BridgeActivity {
         NativeActions.refreshPushToken(this);
         boolean openedFromNotification = getIntent() != null && getIntent().getStringExtra(EXTRA_URL) != null;
         if (bridge != null) {
+            // Our own "can't connect" screen with automatic retry, instead of Android's "Webpage not available".
+            webViewClient = new AppWebViewClient(bridge, this);
+            bridge.setWebViewClient(webViewClient);
             // Ringtone / call sounds start without a tap first.
             bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
             // window.OfficeChatAndroid for the website. It's added to pages loaded from now on, so load
@@ -85,6 +90,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        if (webViewClient != null) webViewClient.release();
         super.onDestroy();
     }
 
